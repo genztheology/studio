@@ -6,10 +6,6 @@
  "start_url": "./?source=pwa",
  "scope": "./",
  "display": "standalone",
- "display_override": [
-  "window-controls-overlay",
-  "standalone"
- ],
  "orientation": "any",
  "background_color": "#06080E",
  "theme_color": "#0D1220",
