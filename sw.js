@@ -1,5 +1,5 @@
 /* Gen Z Studio — service worker (offline app + font cache + share target) */
-const VER = 'gzs-1d545937c1';
+const VER = 'gzs-5ba65a03bb';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 const FONT_CACHE = 'gzs-fonts-v1';
 const SHARE_CACHE = 'gzs-share';
