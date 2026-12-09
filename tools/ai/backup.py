@@ -6,7 +6,7 @@
 ব্যবহার: python tools/ai/backup.py   (আগে ship.sh পাস করতে হবে)"""
 import os, re, sys, shutil, zipfile, datetime
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-OUT = os.path.dirname(REPO)
+OUT = os.environ.get('GZ_OUT') or os.path.dirname(REPO)
 SRC = os.path.join(REPO, 'source')
 single = os.path.join(SRC, 'dist', 'Gen Z Studio.html')
 if not os.path.exists(single): sys.exit('❌ আগে bash tools/ai/ship.sh চালাও')
@@ -19,6 +19,9 @@ for n in ['index.html', 'sw.js', 'manifest.webmanifest', '.nojekyll', 'icon-192.
 shutil.copy2(os.path.join(SRC, 'src', 'pwa-README.md'), os.path.join(APP, 'README.md'))
 for n in ['Gen Z Studio.html', 'Gen Z Studio v6.html']:
     shutil.copy2(single, os.path.join(OUT, n))
+# Gemini-র শুরুর ফাইল ও মালিকের গাইড ফোল্ডারেও থাকে
+shutil.copy2(os.path.join(REPO, 'handover', 'FOLDER_GEMINI.md'), os.path.join(OUT, 'GEMINI.md'))
+shutil.copy2(os.path.join(REPO, 'handover', 'মালিকের-গাইড.md'), os.path.join(OUT, 'জেমিনি দিয়ে কাজ — গাইড.md'))
 # source zip (build.py + src + README)
 sz = os.path.join(OUT, 'GenZ_Studio_v6_source.zip')
 with zipfile.ZipFile(sz, 'w', zipfile.ZIP_DEFLATED) as z:

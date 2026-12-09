@@ -12,6 +12,6 @@ fi
 REF="$1"; git rev-parse -q --verify "$REF^{commit}" >/dev/null || REF="origin/$1"
 git rev-parse -q --verify "$REF^{commit}" >/dev/null || { echo "❌ $1 পাওয়া গেল না"; exit 1; }
 [ -n "$(git status --porcelain)" ] && { echo "⚠️ commit না করা বদল আছে — আগে commit করো"; exit 1; }
-git checkout "$REF" -- index.html sw.js manifest.webmanifest source
+git checkout "$REF" -- index.html sw.js manifest.webmanifest source CHANGELOG.md
 git commit -q -m "ফেরানো: অ্যাপ $1-এর অবস্থায়" -m "খাতা (AI_WORKLOG) ও tools/ai আগের মতোই রাখা হলো।"
 echo "✅ অ্যাপ $1-এর অবস্থায় ফিরল (নতুন commit)। push করলে কাজের শাখায় যাবে; লাইভে নিতে go-live।"

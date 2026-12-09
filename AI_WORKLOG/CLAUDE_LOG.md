@@ -26,4 +26,5 @@ Claude প্রতিটা কাজের শেষে এখানে লে
   6. নতুন ফিচার: ☰ → «🐞 সমস্যার রিপোর্ট কপি (AI-কে দিতে)» — সংস্করণ, ফোন, শেষ ২৫টা এরর কপি হয়; মালিক Gemini/Claude-কে পেস্ট করবেন।
 - কী করলাম (ব্যবস্থা): রিপোতে `source/` (আসল কোড), `GEMINI.md`, `AGENTS.md`, `CLAUDE.md`, `AI_WORKLOG/`, `handover/` (PROJECT, RELEASE, TASK_BACKLOG, KNOWN_ISSUES, মালিকের গাইড), `tools/ai/` (gemini-start, ship, go-live, who-did, restore, backup), `tests/` (check.py, smoke.cjs), `CHANGELOG.md`।
 - কী করিনি / বাকি: আসল ফোনে টেস্ট হয়নি। Windows-এ স্ক্রিপ্টগুলো Linux-এ চালিয়ে যাচাই — Git Bash-এ প্রথমবার Gemini চালালে দেখা দরকার (KNOWN_ISSUES K-03)।
-- টেস্ট: ship.sh পাস (check.py + smoke.cjs মোবাইল/কম্পিউটার)।
+- টেস্ট: ship.sh পাস (check.py + smoke.cjs মোবাইল/কম্পিউটার)। টুলগুলো আলাদা নকল রিপোতে চালিয়ে দেখা: gemini-start → ship → commit (`[Gemini]` চিহ্ন বসে) → backup → who-did → restore list/ফেরানো → go-live — সব কাজ করে।
+- push: শাখা `kaj/v6.2-audit-gemini` · লাইভ: মালিক মার্জ করলে · ব্যাকআপ: `GenZ_Studio_v6.2_Backup_2026-12-09.zip` (কম্পিউটার + ড্রাইভ) · ফোল্ডারে `GEMINI.md` আর «জেমিনি দিয়ে কাজ — গাইড.md»

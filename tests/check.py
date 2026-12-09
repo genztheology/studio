@@ -67,7 +67,7 @@ for base, dirs, files in os.walk(ROOT):
             except Exception: pass
 
 # 7) handoff files must exist
-for f in ['GEMINI.md', 'AGENTS.md', 'CLAUDE.md', 'AI_WORKLOG/README.md', 'AI_WORKLOG/CLAUDE_LOG.md', 'AI_WORKLOG/GEMINI_LOG.md', 'handover/PROJECT.md', 'handover/RELEASE.md', 'handover/TASK_BACKLOG.md', 'handover/KNOWN_ISSUES.md']:
+for f in ['GEMINI.md', 'AGENTS.md', 'CLAUDE.md', 'AI_WORKLOG/README.md', 'AI_WORKLOG/CLAUDE_LOG.md', 'AI_WORKLOG/GEMINI_LOG.md', 'handover/PROJECT.md', 'handover/RELEASE.md', 'handover/TASK_BACKLOG.md', 'handover/KNOWN_ISSUES.md', 'handover/FOLDER_GEMINI.md', 'handover/মালিকের-গাইড.md', 'CHANGELOG.md']:
     ok(os.path.exists(os.path.join(ROOT, f)), 'দরকারি ফাইল নেই: ' + f)
 
 for w in warns: print('⚠', w)
