@@ -1,0 +1,72 @@
+/* ===================== Gen Z Studio v6.1 — mobile fixes ===================== */
+/* on-canvas typing bar (phones) */
+#inlineBar{position:fixed;left:0;right:0;bottom:var(--kb,0px);z-index:95;background:var(--pop);border-top:1px solid var(--line2);box-shadow:0 -18px 40px rgba(0,0,0,.45);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+body.kb #inlineBar{padding-bottom:8px}
+#inlineBar .ib-h{display:flex;align-items:center;gap:6px}
+#inlineBar .ib-h b{flex:1;font-size:13px;color:var(--tx2)}
+#inlineBar .ib-h .btn{height:34px;padding:0 12px;font-size:13px}
+#inlineBar #inlineTA{position:static;z-index:auto;background:var(--field);border:1.5px solid var(--accB);border-radius:12px;padding:8px 10px;backdrop-filter:none;color:var(--tx);text-align:start;width:100%;min-height:76px;max-height:calc(var(--vvh,60dvh) * .38);resize:none;font-size:17px;line-height:1.5;font-weight:600}
+
+@media (max-width:900px){
+  /* iOS zooms into fields under 16px; keep them at 16px */
+  .in,select.in,textarea.in,#pname{font-size:16px}
+  textarea.in{line-height:1.5}
+  /* fields stop under the sticky preview / button bar when scrolled to */
+  .tg-form .f,.tg-form .in,#right .in,#lp .in{scroll-margin:70px 0 90px}
+  #pname{font-size:15px}
+  /* bigger touch targets */
+  .shx{width:40px;height:40px}
+  #tgX{width:40px;height:40px}
+  .ffb{min-height:30px}
+  #mdock button{min-height:48px}
+
+  /* template gallery: smaller sticky preview, so the form has room */
+  .modal.tg{height:var(--vvh,100dvh)!important;max-height:var(--vvh,100dvh)}
+  .tg-top h2{font-size:19px}
+  .tg-top .hint{display:none}
+  #tgCats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 2px!important;padding-bottom:2px}
+  #tgCats::-webkit-scrollbar{display:none}
+  #tgCats .chip{flex:none}
+  .tg-prev{flex-direction:row!important;gap:10px;align-items:center!important;justify-content:center!important}
+  .tg-pv{width:auto!important;height:min(30dvh,250px);aspect-ratio:var(--pvr,9/16);max-width:60vw}
+  .tg-pv canvas{width:100%!important;height:100%!important;object-fit:contain}
+  #tgPvT{writing-mode:horizontal-tb;margin:0!important;max-width:30vw;font-size:11.5px}
+  .tg-form{padding-bottom:20px}
+  .tg-btns{position:sticky;bottom:0;z-index:3}
+
+  /* ---------- keyboard is up ---------- */
+  body.kb #mdock,body.kb #instBar,body.kb #toast{display:none!important}
+  body.kb #app{height:var(--vvh,100dvh);grid-template-rows:var(--topH) minmax(0,1fr) 0 0}
+  body.kb #tlw,body.kb #ctl{display:none!important}
+  body.kb .sheet.open{bottom:var(--kb,0px);height:calc(var(--vvh,100dvh) * .64)!important;max-height:calc(var(--vvh,100dvh) - 70px);border-radius:16px 16px 0 0}
+  body.kb.sh-open #app{grid-template-rows:var(--topH) minmax(0,calc(var(--vvh,100dvh) * .36 - var(--topH))) 0 0}
+  body.kb .sheet .shh{height:34px;padding-top:4px}
+  body.kb .sheet .shh .grab{display:none}
+  body.kb .mbg{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+  body.kb .modal{max-height:var(--vvh,100dvh)}
+  body.kb .dd,body.kb .ctxm{bottom:var(--kb,0px);max-height:calc(var(--vvh,100dvh) - 20px)}
+  /* template form while typing: preview becomes a small strip, header/list/buttons step aside */
+  body.kb .modal.tg{padding-top:8px}
+  body.kb .tg-top,body.kb #tgCats,body.kb .tg-list,body.kb .tg-btns{display:none!important}
+  body.kb .tg-body{margin-top:0}
+  body.kb .tg-prev{position:static;padding-bottom:2px}
+  body.kb .tg-pv{height:min(20vh,110px)}
+  body.kb #tgPvT{display:none}
+  body.kb.kb-room .tg-prev{position:sticky;top:0;background:var(--modal1)}
+  body.kb.kb-room .tg-form .f,body.kb.kb-room .tg-form .in{scroll-margin-top:130px}
+  body.kb #fontpop.fpsheet{bottom:var(--kb,0px);height:calc(var(--vvh,100dvh) - 20px)!important}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px){
+  .tg-pv{height:min(44dvh,200px)}
+  body.kb .tg-prev{display:none}
+}
+/* phone on its side: tools open as a side panel, the preview stays visible */
+@media (max-width:900px) and (orientation:landscape) and (max-height:520px){
+  .sheet{left:auto;right:0;width:min(52vw,460px);height:calc(100dvh - var(--topH) - env(safe-area-inset-top) - var(--dock) - env(safe-area-inset-bottom))!important;max-height:none;border-radius:16px 0 0 0;padding-right:env(safe-area-inset-right)}
+  body.sh-open #app{grid-template-rows:var(--topH) minmax(0,1fr) calc(var(--dock) + env(safe-area-inset-bottom))}
+  body.kb .sheet.open{height:calc(var(--vvh,100dvh) - 10px)!important}
+}
+/* update banner (its own bar, other messages can't hide it) */
+#updBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:120;display:none;align-items:center;gap:8px;background:var(--pop);border:1px solid var(--accB);box-shadow:var(--shadow);border-radius:14px;padding:8px 10px;max-width:94vw;font-weight:700}
+#updBar.show{display:flex}
+#updBar .btn{height:32px}

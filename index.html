@@ -635,6 +635,10 @@ body.kb #inlineBar{padding-bottom:8px}
   body.sh-open #app{grid-template-rows:var(--topH) minmax(0,1fr) calc(var(--dock) + env(safe-area-inset-bottom))}
   body.kb .sheet.open{height:calc(var(--vvh,100dvh) - 10px)!important}
 }
+/* update banner (its own bar, other messages can't hide it) */
+#updBar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:120;display:none;align-items:center;gap:8px;background:var(--pop);border:1px solid var(--accB);box-shadow:var(--shadow);border-radius:14px;padding:8px 10px;max-width:94vw;font-weight:700}
+#updBar.show{display:flex}
+#updBar .btn{height:32px}
 
 </style>
 </head>
@@ -663,6 +667,7 @@ body.kb #inlineBar{padding-bottom:8px}
         <button class="ddi" id="bGuide2"><span>❓</span><b>গাইড — কোনটার কী কাজ</b><kbd>F1</kbd></button>
         <button class="ddi" id="bInstall2"><span>📲</span><b>অ্যাপ হিসেবে ইনস্টল</b><kbd></kbd></button>
         <button class="ddi" id="bAbout"><span>ℹ</span><b>Gen Z Studio সম্পর্কে</b><kbd></kbd></button>
+        <button class="ddi" id="bErrLog"><span>🐞</span><b>সমস্যার রিপোর্ট কপি (AI-কে দিতে)</b><kbd></kbd></button>
       </div>
     </div>
     <div class="tb">
@@ -770,7 +775,7 @@ const bn=n=>String(n).replace(/\d/g,d=>BN[d]);
 function fmtT(t,dec=1){t=Math.max(0,t||0);const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toFixed(dec);}
 function fmtSrt(t){t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=Math.floor(t%60),ms=Math.round((t%1)*1000);const p=(n,l=2)=>String(n).padStart(l,'0');return `${p(h)}:${p(m)}:${p(s)},${p(Math.min(999,ms),3)}`;}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let toastT;function toast(m,ms=2200){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
+let toastT;function toast(m,ms=2200){const t=$('#toast');t.textContent=m;t.style.pointerEvents='';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),ms);}
 function busy(on,msg){$('#busy').style.display=on?'flex':'none';if(msg)$('#busyT').textContent=msg;}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
@@ -846,7 +851,7 @@ async function idbClear(store){try{const d=await idb();await new Promise(res=>{c
 let saveTimer;
 function markDirty(){UI.dirty=true;$('#saveSt').textContent='● সেভ হচ্ছে…';clearTimeout(saveTimer);saveTimer=setTimeout(autosave,250);}
 addEventListener('pagehide',()=>{if(UI.dirty)autosave();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&UI.dirty)autosave();});
-async function autosave(){await idbPut('kv','project',snapshot());$('#saveSt').textContent='✓ অটো-সেভ হয়েছে';UI.dirty=false;}
+async function autosave(){try{await idbPut('kv','project',snapshot());$('#saveSt').textContent='✓ অটো-সেভ হয়েছে';UI.dirty=false;UI.saveErr=0;}catch(e){console.warn('autosave',e);$('#saveSt').textContent='⚠ সেভ হয়নি';if(!UI.saveErr||Date.now()-UI.saveErr>60000){UI.saveErr=Date.now();toast('⚠ অটো-সেভ হয়নি — ফোনের জায়গা কম হতে পারে। ফাইল → প্রজেক্ট ফাইল সেভ করে রাখো',5000);}}}
 
 /* ================= assets & audio engine ================= */
 let AC=null;
@@ -1103,7 +1108,7 @@ let RQ=0.5,CURQ=0.5; // render quality (canvas pixels per project px)
 
 function sizeCanvas(q){RQ=q;const w=Math.round(P.W*q),h=Math.round(P.H*q);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;}
   const r=window.devicePixelRatio||1;const bw=$('#vbox').clientWidth,bh=$('#vbox').clientHeight;if(ov.width!==Math.round(bw*r)){ov.width=Math.round(bw*r);ov.height=Math.round(bh*r);}}
-function fitStage(){const wrap=$('#vwrap');const aw=wrap.clientWidth-36,ah=wrap.clientHeight-36;const s=Math.min(aw/P.W,ah/P.H);const bw=Math.floor(P.W*s);$('#vbox').style.width=bw+'px';$('#vbox').style.height=Math.floor(P.H*s)+'px';const auto=Math.min(1,Math.max(0.2,bw*(window.devicePixelRatio||1)*1.15/P.W));sizeCanvas(UI.exporting?1:(UI.preview==='full'?1:auto));draw();}
+function fitStage(){const wrap=$('#vwrap');const aw=Math.max(40,wrap.clientWidth-36),ah=Math.max(40,wrap.clientHeight-36);const s=Math.min(aw/P.W,ah/P.H);const bw=Math.floor(P.W*s);$('#vbox').style.width=bw+'px';$('#vbox').style.height=Math.floor(P.H*s)+'px';const auto=Math.min(1,Math.max(0.2,bw*(window.devicePixelRatio||1)*1.15/P.W));sizeCanvas(UI.exporting?1:(UI.preview==='full'?1:auto));draw();}
 
 /* ---- transitions shared by visual clips ---- */
 function fx(c,t){const r={a:c.opacity??1,dx:0,dy:0,s:c.scale??1,blur:0,chars:1};const d=c.tdur??0.45;
@@ -1965,12 +1970,12 @@ async function projectZip(){const files=[{name:'project.json',data:new TextEncod
   for(const a of Object.values(A))files.push({name:`assets/${a.id}`,data:a.blob});return makeZip(files);}
 async function saveProject(){busy(true,'প্রজেক্ট ফাইল বানানো হচ্ছে…');try{download(await projectZip(),safeName(P.name)+'.gzstudio');toast('প্রজেক্ট ফাইল সেভ হলো ✓ পরে "খোলো" দিয়ে আবার খুলতে পারবে');}finally{busy(false);}}
 async function openProjectFile(f){const head=new Uint8Array(await f.slice(0,4).arrayBuffer());
-  if(head[0]===0x50&&head[1]===0x4B){busy(true,'প্রজেক্ট খোলা হচ্ছে…');try{const z=await readZip(f);const j=JSON.parse(new TextDecoder().decode(z['project.json']));stop();
+  if(head[0]===0x50&&head[1]===0x4B){busy(true,'প্রজেক্ট খোলা হচ্ছে…');try{const z=await readZip(f);if(!z['project.json'])throw new Error('no project.json');const j=JSON.parse(new TextDecoder().decode(z['project.json']));if(!j.project||!Array.isArray(j.project.clips))throw new Error('bad project');j.assets=j.assets||[];stop();
       for(const k in A)delete A[k];await idbClear('assets');
       for(const m of j.assets){const data=z['assets/'+m.id];if(!data)continue;const blob=new Blob([data],{type:m.mime||''});const meta={id:m.id,kind:m.kind,name:m.name,mime:m.mime,added:m.added};try{await loadAsset(meta,blob);await idbPut('assets',m.id,{meta,blob});}catch(e){}}
-      P=j.project;HIST.u=[];HIST.r=[];HIST.last=null;commit();setRatio(P.ratio,true);renderAll();toast('প্রজেক্ট খোলা হলো ✓');}catch(e){console.error(e);toast('এই ফাইল খোলা গেল না');}finally{busy(false);}return;}
+      P=migrate6(j.project);HIST.u=[];HIST.r=[];HIST.last=null;commit();setRatio(P.ratio,true);renderAll();toast('প্রজেক্ট খোলা হলো ✓');}catch(e){console.error(e);toast('এই ফাইল খোলা গেল না');}finally{busy(false);}return;}
   const txt=await f.text();if(/^\s*GZTIMING/.test(txt)||/"tracks"\s*:\s*\[\s*\{\s*"name"/.test(txt)&&!/"clips"/.test(txt))return importTiming(txt);
-  try{const j=JSON.parse(txt.replace(/^\s*GZSTUDIO\s*/,''));const pj=j.project||j;if(!pj.clips)throw 0;P=pj;commit();setRatio(P.ratio,true);renderAll();toast('প্রজেক্ট খোলা হলো (ফাইলগুলো আলাদা যোগ করতে হবে)');}catch(e){toast('এই ফাইল চেনা গেল না');}}
+  try{const j=JSON.parse(txt.replace(/^\s*GZSTUDIO\s*/,''));const pj=j.project||j;if(!pj.clips)throw 0;P=migrate6(pj);commit();setRatio(P.ratio,true);renderAll();toast('প্রজেক্ট খোলা হলো (ফাইলগুলো আলাদা যোগ করতে হবে)');}catch(e){toast('এই ফাইল চেনা গেল না');}}
 function claudeCode(){const o={name:P.name,ratio:P.ratio,W:P.W,H:P.H,fps:P.fps,bg:P.bg,brand:P.brand,duck:P.duck,tracks:P.tracks,clips:P.clips,assets:Object.values(A).map(a=>({id:a.id,kind:a.kind,name:a.name,dur:a.dur&&+a.dur.toFixed(2)}))};
   const s='GZSTUDIO '+JSON.stringify(o);navigator.clipboard.writeText(s).then(()=>toast('Claude-এর জন্য কোড কপি হয়েছে ✓ চ্যাটে পেস্ট করো, সাথে ভয়েস ফাইলগুলোও দিও',3500)).catch(()=>{prompt('এই কোড কপি করো:',s);});}
 
@@ -2796,7 +2801,7 @@ function projectInspector(R){projectInspector0(R);
 
 /* ---- 20-ui6.js ---- */
 /* ================= v6: new shell — menus, studio themes, mobile sheets & dock, gestures ================= */
-const STUDIO_VER='6.1';
+const STUDIO_VER='6.2';
 const UI_THEMES=[['dark','রাত','linear-gradient(135deg,#06080E,#141A26 60%,#A3E635)'],['midnight','নীল রাত','linear-gradient(135deg,#050A17,#11203F 60%,#38BDF8)'],['forest','সবুজ','linear-gradient(135deg,#040D08,#0F2418 60%,#4ADE80)'],['rose','গোলাপি','linear-gradient(135deg,#0B0712,#1E1430 60%,#F472B6)'],['light','দিন (সাদা)','linear-gradient(135deg,#FFFFFF,#E8EDF4 60%,#65A30D)']];
 function applyUiTheme(k){k=k||'dark';document.documentElement.dataset.ui=k;try{localStorage.setItem('gzs-ui',k);}catch(e){}
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=getComputedStyle(document.documentElement).getPropertyValue('--top1').trim()||'#07090F';if(P)drawRuler&&setTimeout(()=>{try{drawRuler();}catch(e){}},30);}
@@ -3436,8 +3441,9 @@ async function handleUrlAction(){const q=new URLSearchParams(location.search);co
   if(a==='tpl')setTimeout(openGallery,300);if(a==='rec')setTimeout(()=>setTab('rec'),300);
   if(a==='share-recv'){try{const c=await caches.open('gzs-share');const keys=await c.keys();const fs=[];for(const k of keys){const r=await c.match(k);const b=await r.blob();const n=decodeURIComponent(r.headers.get('x-name')||'shared');fs.push(new File([b],n,{type:b.type}));await c.delete(k);}
     if(fs.length){const ids=await addFiles(fs);setTab('media');toast(`📥 ${bn(ids.length)}টি ফাইল এলো`);}}catch(e){console.warn(e);}}}
-function updateBar(reg){const t=$('#toast');t.innerHTML='🔄 নতুন সংস্করণ এসেছে <button class="btn xs pri" id="upNow" style="margin-left:8px;pointer-events:auto">চালু করো</button>';t.style.pointerEvents='auto';t.classList.add('show');
-  setTimeout(()=>{const b=$('#upNow');if(b)b.onclick=async()=>{await autosave();PWA.wantReload=true;reg.waiting&&reg.waiting.postMessage('skip');};},0);}
+function updateBar(reg){let t=$('#updBar');if(!t){t=document.createElement('div');t.id='updBar';document.body.appendChild(t);}
+  t.innerHTML='<span>🔄 নতুন সংস্করণ এসেছে</span><button class="btn xs pri" id="upNow">চালু করো</button><button class="btn xs" id="upLater">পরে</button>';t.classList.add('show');
+  $('#upNow').onclick=async()=>{try{await autosave();}catch(e){}PWA.wantReload=true;if(reg.waiting)reg.waiting.postMessage('skip');else location.reload();};$('#upLater').onclick=()=>t.classList.remove('show');}
 function maybeInstallBar(){if(PWA.installed)return;let seen=0;try{seen=+localStorage.getItem('gzs-instbar')||0;}catch(e){}if(Date.now()-seen<3*864e5)return;
   let b=$('#instBar');if(!b){b=document.createElement('div');b.id='instBar';b.innerHTML=`<img src="${LOGOS.gzt}" alt=""><div class="t"><b>Gen Z Studio ইনস্টল করো</b><small>হোম স্ক্রিন থেকে অ্যাপের মতো খুলবে, অফলাইনেও চলবে</small></div><button class="btn sm pri" id="ibGo">ইনস্টল</button><button class="btn ic sm" id="ibX">✕</button>`;document.body.appendChild(b);
     $('#ibGo').onclick=doInstall;$('#ibX').onclick=()=>{hideInstBar();try{localStorage.setItem('gzs-instbar',Date.now());}catch(e){}};}
@@ -3530,6 +3536,17 @@ async function doInstall(){if(PWA.installed||isStandalone())return toast('✓ �
 (function(){const o=startPrev;
   window.startPrev=startPrev=function(){const r=o.apply(this,arguments);const pv=document.querySelector('.tg-pv');if(pv&&GAL.prev&&GAL.prev.p)pv.style.setProperty('--pvr',GAL.prev.p.W+'/'+GAL.prev.p.H);return r;};
 })();
+
+/* ---- error log: keeps the last 25 errors so the owner can paste them to Claude/Gemini ---- */
+const ERRLOG=(()=>{let a=[];try{a=JSON.parse(localStorage.getItem('gzs-errlog')||'[]');}catch(e){a=[];}return a;})();
+function logErr(kind,msg,where){try{const m=String(msg||'').slice(0,300);if(!m||/ResizeObserver loop/.test(m))return;ERRLOG.push({t:new Date().toISOString(),v:STUDIO_VER,k:kind,m,w:String(where||'').slice(0,200)});while(ERRLOG.length>25)ERRLOG.shift();localStorage.setItem('gzs-errlog',JSON.stringify(ERRLOG));}catch(e){}}
+addEventListener('error',e=>logErr('error',e.message,(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')));
+addEventListener('unhandledrejection',e=>{const r=e.reason;logErr('promise',r&&r.message||r,r&&r.stack&&r.stack.split('\n')[1]);});
+function copyErrLog(){const lines=[`Gen Z Studio ${STUDIO_VER} · ${navigator.userAgent}`,`স্ক্রিন ${innerWidth}×${innerHeight} · ${matchMedia('(display-mode: standalone)').matches?'ইনস্টল করা অ্যাপ':'ব্রাউজার'}`,''];
+  if(!ERRLOG.length)lines.push('(কোনো এরর জমা নেই)');else ERRLOG.forEach(x=>lines.push(`${x.t} [${x.v}] ${x.k}: ${x.m} ${x.w?'@ '+x.w:''}`));
+  const txt=lines.join('\n');const ok=()=>toast(ERRLOG.length?`🐞 ${bn(ERRLOG.length)}টি এরর কপি হয়েছে — Claude/Gemini-কে পেস্ট করে দাও`:'✓ কোনো এরর নেই — তথ্য কপি হয়েছে',4000);
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(ok,()=>{prompt('কপি করে নাও:',txt);});}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#bErrLog');if(!b)return;if(typeof ddClose==='function')ddClose();copyErrLog();});
 
 /* ---- 90-guide6.js ---- */
 /* ================= v6 guide ================= */

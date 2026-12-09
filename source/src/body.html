@@ -1,0 +1,117 @@
+<body>
+<div id="app">
+  <header id="top">
+    <div class="brand">
+      <div class="lg"><img src="{{LOGO:gzt}}" alt=""></div>
+      <div class="bt"><div class="wm">Gen Z <b>Studio</b></div><div class="sub">ভয়েস · ভিডিও · ক্যাপশন · টেমপ্লেট</div></div>
+    </div>
+    <input id="pname" value="নতুন প্রজেক্ট" spellcheck="false" title="প্রজেক্টের নাম — চাপ দিয়ে বদলাও">
+    <div class="tb ddw">
+      <button class="btn sm" id="bFile" title="নতুন, খোলো, সেভ, সংস্করণ">📁 ফাইল <i class="car">▾</i></button>
+      <div class="dd" id="ddFile">
+        <button class="ddi" id="bNew"><span>＋</span><b>নতুন প্রজেক্ট</b><kbd></kbd></button>
+        <button class="ddi" id="bOpen"><span>📂</span><b>প্রজেক্ট খোলো (.gzstudio)</b><kbd></kbd></button>
+        <button class="ddi" id="bSave"><span>💾</span><b>প্রজেক্ট ফাইল সেভ</b><kbd>Ctrl+S</kbd></button>
+        <button class="ddi" id="bSnap"><span>📸</span><b>এখনকার অবস্থা রেখে দাও</b><kbd></kbd></button>
+        <button class="ddi" id="bHist"><span>🕘</span><b>ইতিহাস ও ট্র্যাশ</b><kbd></kbd></button>
+        <hr>
+        <button class="ddi" id="bMyTpl"><span>⭐</span><b>এই ডিজাইন নিজের টেমপ্লেট করো</b><kbd></kbd></button>
+        <button class="ddi" id="bClaude"><span>🧩</span><b>Claude কোড কপি</b><kbd></kbd></button>
+        <hr>
+        <button class="ddi" id="bUiTheme"><span>🎨</span><b>স্টুডিওর রং বদলাও</b><kbd></kbd></button>
+        <button class="ddi" id="bKeys"><span>⌨</span><b>কীবোর্ড শর্টকাট</b><kbd>?</kbd></button>
+        <button class="ddi" id="bGuide2"><span>❓</span><b>গাইড — কোনটার কী কাজ</b><kbd>F1</kbd></button>
+        <button class="ddi" id="bInstall2"><span>📲</span><b>অ্যাপ হিসেবে ইনস্টল</b><kbd></kbd></button>
+        <button class="ddi" id="bAbout"><span>ℹ</span><b>Gen Z Studio সম্পর্কে</b><kbd></kbd></button>
+        <button class="ddi" id="bErrLog"><span>🐞</span><b>সমস্যার রিপোর্ট কপি (AI-কে দিতে)</b><kbd></kbd></button>
+      </div>
+    </div>
+    <div class="tb">
+      <button class="btn ic sm" id="bUndo" title="আগের অবস্থা (Ctrl+Z)">↶</button>
+      <button class="btn ic sm" id="bRedo" title="পরের অবস্থা (Ctrl+Y)">↷</button>
+    </div>
+    <span id="saveSt" class="hint"></span>
+    <div class="sp"></div>
+    <button class="btn sm tplb" id="bTpl" title="টেমপ্লেট গ্যালারি">✨ <span>টেমপ্লেট</span></button>
+    <button class="btn sm hid-m" id="bGuide" title="কোনটার কী কাজ — সংক্ষিপ্ত গাইড">❓ <span>গাইড</span></button>
+    <button class="btn sm inst" id="bInstall" title="মোবাইল/কম্পিউটারে অ্যাপ হিসেবে ইনস্টল করো" hidden>📲 <span>ইনস্টল</span></button>
+    <button class="btn pri" id="bExport" title="ভিডিও, অডিও, ক্যাপশন, প্রজেক্ট — যা লাগে"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span>ডাউনলোড</span></button>
+    <div class="tlogos" id="tlogos"><img src="{{LOGO:gzt}}" alt="" data-logo="gzt"><img src="{{LOGO:gzm}}" alt="" data-logo="gzm"></div>
+  </header>
+
+  <div id="lsheet" class="sheet">
+    <div class="shh"><i class="grab"></i><b class="sht" id="lsT">টুলস</b><button class="shx" data-close="l" title="বন্ধ করো">✕</button></div>
+    <aside id="left">
+      <nav id="rail"></nav>
+      <div id="lp"></div>
+    </aside>
+  </div>
+
+  <main id="stage">
+    <div id="vwrap"><div id="vbox"><canvas id="cv"></canvas><canvas id="ov"></canvas></div><div id="gest" class="hint"></div></div>
+    <div id="ctl">
+      <button class="btn ic sm" id="bStart" title="শুরুতে (Home)">⏮</button>
+      <button class="btn ic sm" id="bBack" title="১ সেকেন্ড পিছে">⟲</button>
+      <button id="play" title="চালাও/থামাও (Space)"></button>
+      <button class="btn ic sm" id="bFwd" title="১ সেকেন্ড সামনে">⟳</button>
+      <div id="tc">0:00.0 <span>/ 0:00.0</span></div>
+      <div class="sp"></div>
+      <label class="sw" title="রিলের নিরাপদ এলাকা দেখাও — লাল জায়গায় ফেসবুকের বোতাম পড়ে"><input type="checkbox" id="safe"><i></i><span class="sl">নিরাপদ এলাকা</span></label>
+      <div class="chips ratio" id="ratios"></div>
+      <select class="in" id="pq" title="প্রিভিউয়ের মান: স্বয়ংক্রিয় = স্ক্রিনের মাপে ঝকঝকে ও দ্রুত"><option value="auto" selected>ঝকঝকে (স্বয়ংক্রিয়)</option><option value="full">পূর্ণ ১০৮০p</option></select>
+      <button class="btn ic sm" id="bFS" title="পূর্ণ স্ক্রিনে দেখো">⛶</button>
+    </div>
+  </main>
+
+  <div id="rsheet" class="sheet">
+    <div class="shh"><i class="grab"></i><b class="sht" id="rsT">সেটিংস</b><button class="shx" data-close="r" title="বন্ধ করো">✕</button></div>
+    <aside id="right"></aside>
+  </div>
+  <div id="split" title="টেনে টাইমলাইন বড়-ছোট করো"></div>
+
+  <section id="tlw">
+    <div id="tlbar">
+      <div class="grp">
+        <button class="btn sm" id="tSplit" title="প্লেহেডে কাটো (S)">✂ <span>কাটো</span></button>
+        <button class="btn sm" id="tDel" title="মুছো (Delete)">🗑</button>
+        <button class="btn sm" id="tDup" title="কপি (Ctrl+D)">⧉</button>
+      </div>
+      <div class="grp">
+        <button class="btn sm" id="tSnap" title="চুম্বক/স্ন্যাপ">🧲 <span>স্ন্যাপ</span></button>
+        <button class="btn sm" id="tRipple" title="মুছলে পরের অংশ সরে এসে ফাঁক ভরবে">⇤ <span>রিপল</span></button>
+        <button class="btn sm" id="tMark" title="মার্কার (M)">◆ <span>মার্কার</span></button>
+        <button class="btn sm" id="tGap" title="নির্বাচিত ট্র্যাকের ফাঁক বন্ধ করো">⇥⇤ <span>ফাঁক বন্ধ</span></button>
+      </div>
+      <div class="grp">
+        <button class="btn sm" id="tAddV" title="নতুন ভিজ্যুয়াল ট্র্যাক">＋ <span>ভিজ্যুয়াল ট্র্যাক</span></button>
+        <button class="btn sm" id="tAddA" title="নতুন অডিও ট্র্যাক">＋ <span>অডিও ট্র্যাক</span></button>
+      </div>
+      <div class="sp"></div>
+      <span class="hint" id="selInfo"></span>
+      <button class="btn ic sm" id="zOut" title="জুম আউট (−)">−</button>
+      <input type="range" id="zoom" min="0" max="100" value="40">
+      <button class="btn ic sm" id="zIn" title="জুম ইন (+)">＋</button>
+      <button class="btn sm" id="zFit" title="পুরোটা দেখাও">⤢ <span>পুরো</span></button>
+    </div>
+    <div id="tlmain">
+      <div id="th"><div class="rh"></div><div id="thl"></div></div>
+      <div id="ts"><div id="tin"><div id="ruler"><canvas id="rc"></canvas></div><div id="rows"></div><div id="phd"></div><div class="snapln" id="snapln"></div></div></div>
+    </div>
+  </section>
+
+  <nav id="mdock"></nav>
+</div>
+
+<div id="scrim"></div>
+<div id="toast"></div>
+<div id="drophint">ফাইল ছেড়ে দাও — মিডিয়ায় যোগ হবে</div>
+<div id="busy"><div class="spn"></div><div id="busyT">কাজ চলছে…</div></div>
+<div class="ctxm" id="ctxm"></div>
+<div class="mbg" id="mExport"><div class="modal" id="mExportB"></div></div>
+<div class="mbg" id="mTpl"><div class="modal tg" id="mTplB"></div></div>
+<div class="mbg" id="mKeys"><div class="modal" id="mKeysB"></div></div>
+<input type="file" id="fMedia" multiple accept="audio/*,video/*,image/*,.ogg,.opus,.m4a" hidden>
+<input type="file" id="fProj" accept=".gzstudio,.json,.gztiming,.gztiming.json" hidden>
+<input type="file" id="fFont" accept=".ttf,.otf,.woff,.woff2" hidden>
+<input type="file" id="fLogo" accept="image/*" hidden>
+<input type="file" id="fLib" multiple accept="image/*,audio/*,.svg" hidden>
